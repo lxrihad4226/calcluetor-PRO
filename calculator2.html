@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Scientific Calculator — DEVELOPED BY RIHAD</title>
+  <style>
+    :root{
+      --accent: #00c6ff;
+      --accent-2: #0072ff;
+      --bg-light: linear-gradient(135deg,#e0f7ff,#d0e8ff);
+      --bg-dark: linear-gradient(135deg,#071017,#1b2330);
+      --panel: #ffffff;
+      --panel-dark: #17191b;
+      --glass: rgba(255,255,255,0.06);
+    }
+
+    *{box-sizing:border-box}
+    html,body{height:100%;margin:0;font-family:Inter, system-ui, Arial, sans-serif}
+
+    body{display:flex;align-items:center;justify-content:center;padding:18px;transition:background 300ms,color 300ms}
+
+    body.light{background:var(--bg-light);color:#0b1220}
+    body.dark{background:var(--bg-dark);color:#e8eef6}
+
+    .app{width:100%;max-width:880px;display:grid;grid-template-columns:1fr 300px;gap:18px;align-items:start;}
+
+    .card{border-radius:12px;padding:18px;background:var(--panel);box-shadow:0 8px 30px rgba(2,6,23,0.12);transition:background 300ms,box-shadow 300ms}
+    body.dark .card{background:var(--panel-dark);box-shadow:0 8px 30px rgba(0,0,0,0.6)}
+
+    .topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+    .mode-toggle{border:none;padding:8px 12px;border-radius:999px;cursor:pointer;font-weight:600}
+    body.light .mode-toggle{background:white;color:var(--accent-2)}
+    body.dark .mode-toggle{background:var(--accent-2);color:white}
+
+    .display-wrap{display:flex;flex-direction:column;gap:8px}
+    #display{width:100%;height:72px;border-radius:10px;padding:12px 16px;font-size:28px;text-align:right;border:none;background:rgba(0,0,0,0.03);color:inherit}
+    body.dark #display{background:rgba(255,255,255,0.02)}
+
+    .grid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-top:12px}
+
+    button.calc-btn{height:54px;border-radius:10px;border:none;font-weight:600;cursor:pointer;transition:transform .12s,box-shadow .12s}
+    button.calc-btn:active{transform:translateY(2px)}
+
+    .btn-num{background:var(--glass);color:inherit}
+    .btn-op{background:linear-gradient(180deg,var(--accent),var(--accent-2));color:white}
+    .btn-eq{background:linear-gradient(90deg,#00e676,#00c853);color:white;grid-column:span 2}
+    .btn-clear{background:#ff6b6b;color:white}
+    .btn-del{background:#ffa000;color:white}
+    .btn-fn{background:rgba(0,0,0,0.06)}
+    body.dark .btn-fn{background:rgba(255,255,255,0.03)}
+
+    body.dark .btn-op, body.dark .btn-eq{box-shadow:0 6px 20px rgba(0,140,255,0.12)}
+
+    .history-list{max-height:420px;overflow:auto;padding-right:6px}
+    .history-item{padding:8px;border-radius:8px;margin-bottom:8px;background:rgba(0,0,0,0.03);display:flex;justify-content:space-between;align-items:center}
+    body.dark .history-item{background:rgba(255,255,255,0.03)}
+    .history-item small{opacity:.75}
+
+    footer.dev{margin-top:10px;text-align:center;font-weight:800;background:linear-gradient(90deg,#00e5ff,#ff4081,#00e5ff);background-size:200% 200%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:devmove 3s linear infinite}
+    @keyframes devmove{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+    footer.dev::after{content:" 💻";display:inline-block;margin-left:6px;animation:devpulse 1.5s infinite}
+    @keyframes devpulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.15);opacity:.6}}
+
+    @media (max-width:880px){.app{grid-template-columns:1fr;}}
+  </style>
+</head>
+<body class="light">
+  <div class="app">
+    <div class="card">
+      <div class="topbar">
+        <div><div class="title">Scientific Calculator</div></div>
+        <button class="mode-toggle" id="modeBtn">🌙 Dark Mode</button>
+      </div>
+
+      <div class="display-wrap">
+        <div id="info">Ready</div>
+        <input id="display" autocomplete="off" spellcheck="false" inputmode="decimal" />
+      </div>
+
+      <div class="grid" id="buttons">
+        <button class="calc-btn btn-fn" onclick="press('sin(')">sin</button>
+        <button class="calc-btn btn-fn" onclick="press('cos(')">cos</button>
+        <button class="calc-btn btn-fn" onclick="press('tan(')">tan</button>
+        <button class="calc-btn btn-fn" onclick="press('log(')">log</button>
+        <button class="calc-btn btn-fn" onclick="press('ln(')">ln</button>
+
+        <button class="calc-btn btn-fn" onclick="press('Math.sqrt(')">√</button>
+        <button class="calc-btn btn-fn" onclick="press('^')">xʸ</button>
+        <button class="calc-btn btn-fn" onclick="press('^2')">x²</button>
+        <button class="calc-btn btn-fn" onclick="press('%')">%</button>
+        <button class="calc-btn btn-fn" onclick="press('1/')">1/x</button>
+
+        <button class="calc-btn btn-clear" onclick="clearAll()">C</button>
+        <button class="calc-btn btn-del" onclick="deleteOne()">DEL</button>
+        <button class="calc-btn btn-op" onclick="press('/')">÷</button>
+        <button class="calc-btn btn-op" onclick="press('*')">×</button>
+        <button class="calc-btn btn-op" onclick="press('-')">−</button>
+
+        <button class="calc-btn btn-num" onclick="press('7')">7</button>
+        <button class="calc-btn btn-num" onclick="press('8')">8</button>
+        <button class="calc-btn btn-num" onclick="press('9')">9</button>
+        <button class="calc-btn btn-op" onclick="press('+')">+</button>
+        <button class="calc-btn btn-num" onclick="press('(')">(</button>
+
+        <button class="calc-btn btn-num" onclick="press('4')">4</button>
+        <button class="calc-btn btn-num" onclick="press('5')">5</button>
+        <button class="calc-btn btn-num" onclick="press('6')">6</button>
+        <button class="calc-btn btn-num" onclick="press(')')">)</button>
+        <button class="calc-btn btn-eq" onclick="calculate()">=</button>
+
+        <button class="calc-btn btn-num" onclick="press('1')">1</button>
+        <button class="calc-btn btn-num" onclick="press('2')">2</button>
+        <button class="calc-btn btn-num" onclick="press('3')">3</button>
+        <button class="calc-btn btn-num" onclick="press('0')">0</button>
+        <button class="calc-btn btn-num" onclick="press('.')">.</button>
+      </div>
+
+      <footer class="dev">DEVELOPED BY RIHAD</footer>
+    </div>
+
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+        <strong>History</strong>
+        <button onclick="clearHistory()">Clear</button>
+      </div>
+      <div class="history-list" id="history"></div>
+    </div>
+  </div>
+
+  <script>
+    const display=document.getElementById('display');
+    const info=document.getElementById('info');
+    const historyEl=document.getElementById('history');
+    const modeBtn=document.getElementById('modeBtn');
+    let history=JSON.parse(localStorage.getItem('calc_history_v1')||'[]');
+    let dark=localStorage.getItem('calc_mode')==='dark';
+
+    function init(){document.body.classList.toggle('dark',dark);document.body.classList.toggle('light',!dark);modeBtn.textContent=dark?'☀️ Light Mode':'🌙 Dark Mode';renderHistory();display.focus();}
+    init();
+
+    function press(s){if(s==='^2'){display.value+='**2';return;}if(s==='^'){display.value+='**';return;}display.value+=s;display.focus();}
+    function clearAll(){display.value='';info.textContent='Cleared';}
+    function deleteOne(){display.value=display.value.slice(0,-1);info.textContent='Deleted one';}
+
+    function renderHistory(){historyEl.innerHTML='';if(history.length===0){historyEl.innerHTML='<div style="opacity:.6">No history yet</div>';return;}history.slice().reverse().forEach(it=>{const div=document.createElement('div');div.className='history-item';div.innerHTML=`<div><small>${escapeHtml(it.expr)}</small></div><div><strong>${escapeHtml(it.result)}</strong></div>`;div.onclick=()=>{display.value=it.expr;display.focus();};historyEl.appendChild(div);});}
+
+    function addHistory(expr,result){history.push({expr,result,t:Date.now()});if(history.length>200)history.shift();localStorage.setItem('calc_history_v1',JSON.stringify(history));renderHistory();}
+    function clearHistory(){history=[];localStorage.removeItem('calc_history_v1');renderHistory();}
+
+    function sanitizeExpression(raw){let s=raw;s=s.replace(/\s+/g,'');s=s.replace(/ln\(/g,'Math.log(');s=s.replace(/log\(/g,'Math.log10(');s=s.replace(/sin\(/g,'Math.sin(degToRad(');s=s.replace(/cos\(/g,'Math.cos(degToRad(');s=s.replace(/tan\(/g,'Math.tan(degToRad(');s=s.replace(/(\d+(?:\.\d+)?)%/g,'($1/100)');s=s.replace(/π|pi/gi,'Math.PI');s=s.replace(/\be\b/gi,'Math.E');return s;}
+    function degToRad(x){return x*Math.PI/180;}
+    function calculate(){const expr=display.value.trim();if(!expr){info.textContent='Empty';return;}try{const jsExpr=sanitizeExpression(expr);const result=Function('degToRad','Math','return ('+jsExpr+')')(degToRad,Math);const resStr=(typeof result==='number'&&!isFinite(result))?'Infinity':String(result);info.textContent='OK';addHistory(expr,resStr);display.value=resStr;}catch(err){console.error(err);info.textContent='Error';display.value='Error';}}
+
+    function escapeHtml(s){return String(s).replace(/[&<>\"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+
+    modeBtn.addEventListener('click',()=>{dark=!dark;document.body.classList.toggle('dark',dark);document.body.classList.toggle('light',!dark);modeBtn.textContent=dark?'☀️ Light Mode':'🌙 Dark Mode';localStorage.setItem('calc_mode',dark?'dark':'light');});
+    display.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();calculate();}if(e.key==='Escape'){clearAll();}if(e.key==='Backspace'){deleteOne();}});
+    renderHistory();
+  </script>
+</body>
+</html>
